@@ -1,11 +1,9 @@
-// 공유 이미지 만들기: node tools/og.js (playwright 필요)
-const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
-const { SOUNDS } = require('../lib/content'), { wave } = require('../lib/pages');
-(async () => {
-  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1200, height: 630 } }), dir = path.join(__dirname, '../public/og'); fs.mkdirSync(dir, { recursive: true });
-  for (const [k, big, sub] of [['home', '이 소리 나요', '차에서 나는 소리를 정비소에 들려주는 링크'], ...Object.entries(SOUNDS).map(([k, s]) => [k, s.word, '차에서 이 소리가 나요. 눌러서 들어 보세요'])]) {
-    await p.setContent(`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=block"><style>body{margin:0;background:#17493a;color:#fff;font-family:"Do Hyeon";padding:60px 70px;height:510px;display:flex;flex-direction:column;justify-content:space-between}b{font-weight:400;color:#ffd43b;font-size:${k === 'home' ? 190 : 250}px;line-height:1}svg{height:110px;width:100%}path{stroke:#ffd43b;stroke-width:1.7}p{font-size:46px;margin:0}</style><b>${big}</b>${wave(k === 'home' ? 'ttak' : k)}<p>${sub}</p>`, { waitUntil: 'networkidle' });
-    await p.evaluate(() => document.fonts.ready); console.log(k, await p.evaluate(() => document.fonts.size)); await p.screenshot({ path: path.join(dir, k + '.png') });
-  }
-  await b.close();
-})();
+// 공유 이미지: 서버를 켠 뒤 node tools/og.js <주소>
+const { chromium } = require('playwright'), path = require('path');
+(async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1200, height: 630 } }), U = process.argv[2] || 'http://localhost:3000';
+  await p.goto(U + '/ok/d?t=wife&n=%20.&w=.', { waitUntil: 'networkidle' });
+  await p.setContent(`<link rel="stylesheet" href="${U}/ok.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@700;900&display=block"><body style="display:flex;align-items:center;gap:70px;padding:0 80px;height:630px"><h1 style="font-size:104px;flex:1">여보,<br>결재<br>부탁해</h1><div class="paper" style="padding:50px 44px;transform:rotate(-2deg) scale(1.15)"><div class="top" style="gap:34px"><h2 style="font-size:50px">품의서</h2><div class="sign"><div><span>남편</span><i class="stamp">올림</i></div><div><span>아내</span></div></div></div><p style="font-size:30px;margin:30px 0 0;font-weight:700">열어서 승인이나 반려를 눌러 주세요</p></div></body>`, { waitUntil: 'networkidle' });
+  await p.screenshot({ path: path.join(__dirname, '../public/og/ok.png') });
+  const F = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@700&family=Bagel+Fat+One&display=block';
+  for (const [n, bg, fg, font, t] of [['call', '#b9ddf3', '#14202a', '700 118px/1.25 "IBM Plex Sans KR"', '전화 걸기 전에<br>이대로 읽어'], ['gift', '#e4472f', '#fff', '138px/1.2 "Bagel Fat One"', '갖고 싶다고<br>말은 못 하겠고'], ['test', '#fff', '#e4472f', '150px/1.2 "Bagel Fat One"', '눈치 테스트<br>세 문제, 30초']]) { await p.setContent(`<link rel="stylesheet" href="${F}"><body style="margin:0;padding:0 80px;height:630px;display:flex;align-items:center;background:${bg};color:${fg};font:${font.replace(/"/g, "'")};letter-spacing:-.03em"><div>${t}</div>`, { waitUntil: 'networkidle' }); await p.screenshot({ path: path.join(__dirname, `../public/og/${n}.png`) }); }
+  await b.close(); })();
