@@ -44,6 +44,7 @@ dl{display:grid;grid-template-columns:max-content 1fr;gap:12px 20px;padding-top:
 .shops{list-style:none;margin-block:14px}.shops li{border-top:2px solid var(--rule);padding:18px 0}.shops h3{font-size:21px;margin:0 0 6px;line-height:1.35}.shops p{font-size:15px;color:var(--dim)}.shops li.hit{border-top-color:var(--ink)}
 blockquote{margin:0 0 10px;font-size:17px}blockquote::before{content:"“"}cite{font-style:normal;font-size:15px;color:var(--dim);margin-left:8px}
 .shops li:not(.hit) blockquote{color:var(--dim)}
+.shops mark{background:var(--line);color:var(--ink);padding:0 2px}
 .empty{padding-block:30px;font-size:18px}.links{padding-top:34px}.links a{display:inline-block;padding:8px 10px 8px 0}
 .bar{position:sticky;bottom:0;background:var(--wall);padding-block:10px;border-top:2px solid var(--ink)}.bar .main{width:100%}
 footer{max-width:1040px;margin:34px auto 0;padding-block:20px 34px;font-size:14px;color:var(--dim);border-top:2px solid var(--rule)}footer p{margin:0 0 4px}

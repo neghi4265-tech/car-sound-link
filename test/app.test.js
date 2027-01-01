@@ -24,7 +24,7 @@ test('소리마다 값이 유한하고 서로 구분된다', () => {
 });
 test('정비소: 관련 얘기가 나온 곳이 먼저 오고, 한 번 읽은 답은 다시 묻지 않는다', async () => {
   const a = await get('/r/yangsan/bump'); assert.equal(a.s, 200); assert.equal(auth, 'Bearer grk_secret');
-  assert.ok(a.t.indexOf('e/gana') < a.t.indexOf('e/dara')); assert.match(a.t, /하체 소음 점검을 잘한다/); assert.match(a.t, /<b>1곳<\/b>/);
+  assert.ok(a.t.indexOf('e/gana') < a.t.indexOf('e/dara')); assert.match(a.t, /<mark>하체<\/mark> 소음 점검을 잘한다/); assert.match(a.t, /<b>1곳<\/b>/);
   assert.match(a.t, /2026년 12월 27일 측정 주/); assert.match(a.t, /출처 GenRank\.com/); assert.ok(!a.t.includes('<b>마바')); assert.ok(!a.t.includes('grk_'));
   const b = await get('/r/yangsan/start'); assert.ok(b.t.indexOf('e/dara') < b.t.indexOf('e/gana')); assert.equal(calls, 1);
 });
