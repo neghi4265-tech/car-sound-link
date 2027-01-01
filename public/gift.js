@@ -10,7 +10,7 @@ function test() {
 async function done() {
   show('done'); const x = H.thing(S), who = H.WHO[S.w]; $('res').innerHTML = ''; $('whose').textContent = `테스트 결과, 당신의 ${who}${who === '부모님' || who === '자식' || who === '남편' || who === '애인' ? '은' : '는'}`; $('res').textContent = `${H.josa(x, '을', '를')} 갖고 싶어 합니다`; $('dday').textContent = `${H.when(S, Date.now())} 당신 성향은, 사실 안 물어봤어요.`.trim();
   $('ai').innerHTML = ''; if (!S.i) return;
-  try { const o = demo ? demo[S.i] : await (await fetch('/api/gift/' + S.i)).json(); if (!o || !o.items) return; const l = o.items.filter(x => x.pro && x.pro.line).slice(0, 3); if (!l.length) { const top = [...o.items].sort((a, b) => b.by.length - a.by.length).slice(0, 3), p = document.createElement('p'); p.textContent = `뭘 살지 모르겠다면 AI는 ${top.map(x => x.name).join(', ')} 쪽을 골랐어요.`; if (top.length) $('ai').append(p); return; }
+  try { const o = demo ? demo[S.i] : await (await fetch('/api/gift/' + S.i)).json(); if (!o || !o.items) return; const l = o.items.filter(x => x.pro && x.pro.line && !/엄마|어머니|부모님/.test(x.pro.line)).slice(0, 3); if (!l.length) { const top = [...o.items].sort((a, b) => b.by.length - a.by.length).slice(0, 3), p = document.createElement('p'); p.textContent = `뭘 살지 모르겠다면 AI는 ${top.map(x => x.name).join(', ')} 쪽을 골랐어요.`; if (top.length) $('ai').append(p); return; }
     const h = document.createElement('h2'); h.textContent = `뭘 살지 모르겠다면`; $('ai').append(h); l.forEach(x => { const p = document.createElement('p'), b = document.createElement('b'); b.textContent = x.name; p.append(b, ` ${x.pro.line} (${x.pro.by})`); $('ai').append(p); });
   } catch {}
 }
