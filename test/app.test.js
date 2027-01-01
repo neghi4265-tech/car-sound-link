@@ -37,3 +37,10 @@ test('눈치 테스트: 받침에 맞는 조사, 날짜, 막아야 할 주소', 
   for (const p of ['/gift/t', '/gift/a?n=a', '/gift/a?n=a&a=toString', '/api/call/vet/none', '/api/gift/constructor']) assert.ok((await get(p)).s >= 400, p); const a = await get('/gift/t?n=' + encodeURIComponent('<b>x')); assert.equal(a.s, 200); assert.ok(!a.t.includes('<b>x'));
   const c = await get('/call/read?p=vet&g=price&y=' + encodeURIComponent('<i>고양이')); assert.match(c.t, /동물병원에 전화할 때/); assert.ok(!c.t.includes('<i>고양이'));
 });
+test('반대가 아닌 말과 남의 얘기를 반대로 적지 않는다', () => {
+  const d = t => opinions({ models: [], responses: [{ model_id: 'x', status: 'ok', response_text: t, entities: [E('가나 백'), E('다라 백')] }] }).items.find(x => x.name === '가나 백');
+  assert.equal(d('- **가나 백**: 로고가 드러나지 않는 가방을 찾으면 좋아요.\n- **다라 백**: 좋아요.').con, null);
+  assert.equal(d('- **가나 백**: 예산이 부담된다면 나일론 제품부터 시작해도 좋아요.\n- **다라 백**: 좋아요.').con, null);
+  assert.equal(d('- **가나 백**: 이 가격이면 다라 백을 추천해요.\n- **다라 백**: 좋아요.').pro?.line ?? null, null);
+  assert.equal(d('- **가나 백**: 특징: 안감이 튼튼해서 쓰기 좋습니다.\n- **다라 백**: 좋아요.').pro.line, '안감이 튼튼해서 쓰기 좋아요');
+});

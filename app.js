@@ -4,10 +4,11 @@ const T = require('./public/talk.js'), H = require('./public/hint.js'), { REGION
 const PUB = path.join(__dirname, 'public'), TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 async function ops(slug) { const d = await load(`/questions/${slug}/results?language=ko`); return { ...opinions(d), week: weekLabel(d.week_start), stale: !!d.stale, url: `${SITE}/q/${slug}` }; }
+// 010은 개인 번호일 수 있어 지도에서 보게 한다.
 // 지역 가게: 전화번호가 적힌 곳을 먼저 준다. 가격을 적은 답이 몇 편인지도 센다.
 async function shops(place, region) {
   const slug = `${T.PLACES[place][1]}--${region}`, d = await load(`/questions/${slug}/results?language=ko&region_id=${region}`), m = new Map(), ok = (d.responses || []).filter(r => (!r.status || r.status === 'ok') && r.response_text);
-  for (const r of ok) { const list = (r.entities || []).filter(e => !e.role || e.role === 'answer'), notes = notesFor(r.response_text, list.map(e => e.name)); for (const e of list) { const s = m.get(e.name) || { name: e.name, n: 0, tel: '' }, t = PHONE.exec((notes.get(e.name) || []).join(' ')); s.n++; if (t && !s.tel) s.tel = t.slice(1).join('-'); m.set(e.name, s); } }
+  for (const r of ok) { const list = (r.entities || []).filter(e => !e.role || e.role === 'answer'), notes = notesFor(r.response_text, list.map(e => e.name)); for (const e of list) { const s = m.get(e.name) || { name: e.name, n: 0, tel: '' }, t = PHONE.exec((notes.get(e.name) || []).join(' ')); s.n++; if (t && !s.tel && t[1] !== '010') s.tel = t.slice(1).join('-'); m.set(e.name, s); } }
   return { name: REGIONS[region], answers: ok.length, priced: ok.filter(r => /\d\s?(?:만\s?)?원/.test(r.response_text)).length, shops: [...m.values()].sort((a, b) => !!b.tel - !!a.tel || b.n - a.n).slice(0, 6), week: weekLabel(d.week_start), url: `${SITE}/q/${slug}` };
 }
 const match = (g, n) => { const k = n.replace(/\s/g, '').toLowerCase(); return g ? g.items.find(x => x.name.replace(/\s/g, '').toLowerCase() === k) || null : null; };
